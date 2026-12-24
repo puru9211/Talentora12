@@ -1,0 +1,62 @@
+
+import type { Job, SearchFilters } from "@/types";
+
+export async function searchJSearch(
+  filters: SearchFilters
+): Promise<Job[]> {
+  const key = process.env.JSEARCH_API_KEY;
+  const host = process.env.JSEARCH_API_HOST;
+
+  if (!key || !host) return [];
+
+  const params = new URLSearchParams({
+    query: `${filters.q} in ${filters.location || "United States"}`,
+    page: String(filters.page || 1),
+    num_pages: "1",
+    country: "us",
+    language: "en",
+  });
+
+  if (filters.remote === "true") {
+    params.set("work_from_home", "true");
+  }
+
+  const response = await fetch(
+    `https://${host}/search?${params}`,
+    {
+      headers: {
+        "X-RapidAPI-Key": key,
+        "X-RapidAPI-Host": host,
+      },
+      cache: "no-store",
+      signal: AbortSignal.timeout(12000),
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(`JSearch API error: ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  return (data.data || []).map((job: any): Job => ({
+    id: `jsearch-${job.job_id}`,
+    externalId: String(job.job_id),
+    source: "JSearch",
+    title: job.job_title || "Untitled job",
+    company: job.employer_name || "Company not listed",
+    location: [
+      job.job_city,
+      job.job_state,
+      job.job_country,
+    ].filter(Boolean).join(", ") || "United States",
+    salary: job.job_min_salary || job.job_max_salary
+      ? `${job.job_min_salary ?? "Not specified"} - ${job.job_max_salary ?? "Not specified"} ${job.job_salary_currency || "USD"}`
+      : null,
+    employmentType: job.job_employment_type || null,
+    remote: Boolean(job.job_is_remote),
+    description: job.job_description || "",
+    applyUrl: job.job_apply_link || "",
+    postedAt: job.job_posted_at_datetime_utc || null,
+  }));
+}
