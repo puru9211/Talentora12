@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import Navbar from "@/components/navbar";
-import type { Job } from "@/types";
+import type { Job } from "@/supabase/types";
 
 export default function JobsPage() {
   const [query, setQuery] = useState("Software Engineer");

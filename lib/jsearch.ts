@@ -1,4 +1,4 @@
-import type { Job, SearchFilters } from "@/types";
+import type { Job, SearchFilters } from "@/supabase/types";
 
 type JSearchResult = {
   job_id?: string | null;

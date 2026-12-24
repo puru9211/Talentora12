@@ -1,5 +1,5 @@
 
-import type { Job, SearchFilters } from "@/types";
+import type { Job, SearchFilters } from "@/supabase/types";
 
 type JoobleJob = {
   id?: string | number | null;

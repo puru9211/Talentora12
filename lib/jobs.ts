@@ -1,7 +1,7 @@
 
 import { searchJooble } from "./jooble";
 import { searchJSearch } from "./jsearch";
-import type { Job, SearchFilters } from "@/types";
+import type { Job, SearchFilters } from "@/supabase/types";
 
 export async function searchAllJobs(
   filters: SearchFilters
